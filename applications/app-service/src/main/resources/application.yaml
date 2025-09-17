@@ -45,3 +45,33 @@ cors:
 routes:
   paths:
     users: /api/v1/users
+    login: /api/v1/login
+    authorize: /api/v1/authorize
+
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:mySecretKey1234567890123456789012345678901234567890}
+
+# Centralized Authorization Configuration
+# This replaces both RolePermissions.java and external service authorization
+authorization:
+  resources:
+    # User Management Permissions
+    user-management:
+      VIEW_ALL: [ADMIN]
+      CREATE: [ADMIN]
+      UPDATE: [ADMIN]
+      DELETE: [ADMIN]
+      MANAGE_ROLES: [ADMIN]
+
+    # Loan Application Permissions (for future use by other microservices)
+    loan-applications:
+      CREATE: [CUSTOMER]
+      UPDATE: [ADVISOR, ADMIN]
+      VIEW_ALL: [ADVISOR, ADMIN]
+      VIEW_OWN: [CUSTOMER, ADVISOR, ADMIN]
+      DELETE: [ADMIN]
+
+    # Authentication Permissions
+    authentication:
+      LOGIN: [ADMIN, ADVISOR, CUSTOMER]

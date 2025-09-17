@@ -202,7 +202,105 @@ class DomainExceptionTest {
     @DisplayName("Should handle empty field and reason in ValidationException")
     void shouldHandleEmptyFieldAndReasonInValidationException() {
         ValidationException exception = new ValidationException("", "");
-        
+
         assertThat(exception.getMessage()).contains("Validation failed for field '': ");
+    }
+
+    @Test
+    @DisplayName("Should create AuthenticationException with message")
+    void shouldCreateAuthenticationExceptionWithMessage() {
+        String message = "Authentication failed";
+        AuthenticationException exception = new AuthenticationException(message);
+
+        assertThat(exception.getMessage()).isEqualTo(message);
+        assertThat(exception).isInstanceOf(DomainException.class);
+        assertThat(exception).isInstanceOf(RuntimeException.class);
+    }
+
+    @Test
+    @DisplayName("Should create AuthenticationException with message and cause")
+    void shouldCreateAuthenticationExceptionWithMessageAndCause() {
+        String message = "Authentication failed";
+        RuntimeException cause = new RuntimeException("Invalid credentials");
+        AuthenticationException exception = new AuthenticationException(message, cause);
+
+        assertThat(exception.getMessage()).isEqualTo(message);
+        assertThat(exception.getCause()).isEqualTo(cause);
+        assertThat(exception).isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    @DisplayName("Should create AuthorizationException with message")
+    void shouldCreateAuthorizationExceptionWithMessage() {
+        String message = "Access denied";
+        AuthorizationException exception = new AuthorizationException(message);
+
+        assertThat(exception.getMessage()).isEqualTo(message);
+        assertThat(exception).isInstanceOf(DomainException.class);
+        assertThat(exception).isInstanceOf(RuntimeException.class);
+    }
+
+    @Test
+    @DisplayName("Should create AuthorizationException with message and cause")
+    void shouldCreateAuthorizationExceptionWithMessageAndCause() {
+        String message = "Insufficient permissions";
+        RuntimeException cause = new RuntimeException("Role not authorized");
+        AuthorizationException exception = new AuthorizationException(message, cause);
+
+        assertThat(exception.getMessage()).isEqualTo(message);
+        assertThat(exception.getCause()).isEqualTo(cause);
+        assertThat(exception).isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    @DisplayName("Should maintain proper exception hierarchy for Authentication and Authorization exceptions")
+    void shouldMaintainProperExceptionHierarchyForAuthenticationAndAuthorizationExceptions() {
+        AuthenticationException authException = new AuthenticationException("test");
+        AuthorizationException authzException = new AuthorizationException("test");
+
+        // Both should extend DomainException directly
+        assertThat(authException).isInstanceOf(DomainException.class);
+        assertThat(authException).isInstanceOf(RuntimeException.class);
+        assertThat(authzException).isInstanceOf(DomainException.class);
+        assertThat(authzException).isInstanceOf(RuntimeException.class);
+
+        // They should not be instances of each other or BusinessRuleViolationException
+        assertThat(authException).isNotInstanceOf(AuthorizationException.class);
+        assertThat(authzException).isNotInstanceOf(AuthenticationException.class);
+        assertThat(authException).isNotInstanceOf(BusinessRuleViolationException.class);
+        assertThat(authzException).isNotInstanceOf(BusinessRuleViolationException.class);
+    }
+
+    @Test
+    @DisplayName("Should handle null messages in Authentication and Authorization exceptions")
+    void shouldHandleNullMessagesInAuthenticationAndAuthorizationExceptions() {
+        AuthenticationException authException = new AuthenticationException(null);
+        AuthorizationException authzException = new AuthorizationException(null);
+
+        assertThat(authException.getMessage()).isNull();
+        assertThat(authzException.getMessage()).isNull();
+    }
+
+    @Test
+    @DisplayName("Should handle empty messages in Authentication and Authorization exceptions")
+    void shouldHandleEmptyMessagesInAuthenticationAndAuthorizationExceptions() {
+        String emptyMessage = "";
+        AuthenticationException authException = new AuthenticationException(emptyMessage);
+        AuthorizationException authzException = new AuthorizationException(emptyMessage);
+
+        assertThat(authException.getMessage()).isEmpty();
+        assertThat(authzException.getMessage()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Should chain Authentication and Authorization exceptions correctly")
+    void shouldChainAuthenticationAndAuthorizationExceptionsCorrectly() {
+        RuntimeException rootCause = new RuntimeException("Database connection failed");
+        AuthenticationException authCause = new AuthenticationException("Auth service unavailable", rootCause);
+        AuthorizationException topLevel = new AuthorizationException("Permission check failed", authCause);
+
+        assertThat(topLevel.getCause()).isEqualTo(authCause);
+        assertThat(authCause.getCause()).isEqualTo(rootCause);
+        assertThat(rootCause.getCause()).isNull();
     }
 }

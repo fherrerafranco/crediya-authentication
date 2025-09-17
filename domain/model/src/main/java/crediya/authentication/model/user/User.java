@@ -20,7 +20,8 @@ public class User {
     private Email email;
     private String identityDocument;
     private String phone;
-    private String roleId;
+    private Integer roleId;
+    private String passwordHash;
     private Salary baseSalary;
     private String birthDate;
     private String address;

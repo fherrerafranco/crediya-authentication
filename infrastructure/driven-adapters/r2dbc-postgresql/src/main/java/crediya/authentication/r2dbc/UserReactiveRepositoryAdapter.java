@@ -45,6 +45,7 @@ public class UserReactiveRepositoryAdapter extends ReactiveAdapterOperations<
                 .identityDocument(entity.getIdentityDocument())
                 .phone(entity.getPhone())
                 .roleId(entity.getRoleId())
+                .passwordHash(entity.getPasswordHash())
                 .baseSalary(entity.getBaseSalary() != null ? Salary.of(entity.getBaseSalary()) : null)
                 .birthDate(entity.getBirthDate())
                 .address(entity.getAddress())
@@ -65,6 +66,7 @@ public class UserReactiveRepositoryAdapter extends ReactiveAdapterOperations<
                 .identityDocument(user.getIdentityDocument())
                 .phone(user.getPhone())
                 .roleId(user.getRoleId())
+                .passwordHash(user.getPasswordHash())
                 .baseSalary(user.getBaseSalary() != null ? user.getBaseSalary().getValue() : null)
                 .birthDate(user.getBirthDate())
                 .address(user.getAddress())
@@ -79,10 +81,16 @@ public class UserReactiveRepositoryAdapter extends ReactiveAdapterOperations<
         
         log.info("Saving user with email: {}", user.getEmail());
         
-        // R2DBC will automatically generate UUID for new entities (when ID is null)
+        // For new entities (ID is null), don't set ID - let database handle INSERT
         UserEntity userEntity = toData(user);
+        if (userEntity.getId() == null) {
+            log.debug("New user detected - will perform INSERT operation");
+            // Don't set ID here - R2DBC will recognize this as INSERT
+        } else {
+            log.debug("Existing user detected - will perform UPDATE operation for ID: {}", userEntity.getId());
+        }
         return userReactiveRepository.save(userEntity)
-                .map(this::toEntity)
+                .map(UserReactiveRepositoryAdapter::entityToDomain)
                 .doOnSuccess(savedUser -> log.info("Successfully saved user with id: {}", savedUser.getId()))
                 .doOnError(error -> log.error("Database save operation failed for user with email: {}, error: {}", 
                         user.getEmail(), error.getMessage()))
@@ -97,9 +105,37 @@ public class UserReactiveRepositoryAdapter extends ReactiveAdapterOperations<
     }
 
     @Override
+    public Mono<User> findByEmail(String email) {
+        log.info("Finding user by email: {}", email);
+        return userReactiveRepository.findByEmail(email)
+                .map(UserReactiveRepositoryAdapter::entityToDomain)
+                .doOnSuccess(user -> log.info("Successfully found user with email: {}", email))
+                .doOnError(error -> log.error("Database query failed for findByEmail: {}", error.getMessage()));
+    }
+
+    @Override
     public Mono<Boolean> existsByEmail(Email email) {
         return userReactiveRepository.existsByEmail(email.getValue())
                 .doOnError(error -> log.error("Error checking email existence: {}", error.getMessage()));
+    }
+
+    @Override
+    public Mono<User> findById(String id) {
+        if (id == null || id.trim().isEmpty()) {
+            return Mono.empty();
+        }
+
+        try {
+            UUID uuid = UUID.fromString(id);
+            log.info("Finding user by id: {}", id);
+            return userReactiveRepository.findById(uuid)
+                    .map(UserReactiveRepositoryAdapter::entityToDomain)
+                    .doOnSuccess(user -> log.info("Successfully found user with id: {}", id))
+                    .doOnError(error -> log.error("Database query failed for findById: {}", error.getMessage()));
+        } catch (IllegalArgumentException e) {
+            log.warn("Invalid UUID format: {}", id);
+            return Mono.empty();
+        }
     }
 
 }

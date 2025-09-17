@@ -3,15 +3,19 @@
 -- Description: Initial schema for user authentication microservice
 -- Matches UserEntity R2DBC mapping exactly
 
+-- Enable UUID extension for auto-generation
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
 -- Create users table matching UserEntity structure
 CREATE TABLE IF NOT EXISTS users (
-    user_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     first_name VARCHAR(255),
     last_name VARCHAR(255),
     email VARCHAR(255) NOT NULL,
     identity_document VARCHAR(255),
     phone VARCHAR(50),
-    role_id VARCHAR(255),
+    role_id INTEGER,
+    password_hash VARCHAR(255),
     base_salary DECIMAL(12, 2) NOT NULL,
     birth_date VARCHAR(50),
     address TEXT,

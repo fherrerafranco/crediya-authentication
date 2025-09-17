@@ -35,7 +35,9 @@ public class UserEntity {
     @Column("phone")
     private String phone;
     @Column("role_id")
-    private String roleId;
+    private Integer roleId;
+    @Column("password_hash")
+    private String passwordHash;
     @Column("base_salary")
     private BigDecimal baseSalary;
     @Column("birth_date")

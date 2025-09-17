@@ -11,6 +11,10 @@ public interface UserRepository {
 
     Flux<User> getAll();
     
+    Mono<User> findByEmail(String email);
+    
     Mono<Boolean> existsByEmail(Email email);
+
+    Mono<User> findById(String id);
 
 }

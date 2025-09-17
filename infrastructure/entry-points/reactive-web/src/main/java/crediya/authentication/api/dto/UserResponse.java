@@ -34,7 +34,7 @@ public class UserResponse {
     private String phone;
     
     @Schema(description = "User's role identifier", example = "1")
-    private String roleId;
+    private Integer roleId;
     
     @Schema(description = "User's base salary", example = "1000000")
     private BigDecimal baseSalary;

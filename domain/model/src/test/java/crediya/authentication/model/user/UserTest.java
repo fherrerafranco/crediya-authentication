@@ -21,7 +21,7 @@ class UserTest {
 .email(Email.of("john.doe@example.com"))
                 .identityDocument("123456789")
                 .phone("1234567890")
-                .roleId("1")
+                .roleId(1)
 .baseSalary(Salary.of(new BigDecimal("50000")))
                 .birthDate("1990-01-01")
                 .address("123 Main St")
@@ -34,7 +34,7 @@ class UserTest {
 assertThat(user.getEmail()).isEqualTo(Email.of("john.doe@example.com"));
         assertThat(user.getIdentityDocument()).isEqualTo("123456789");
         assertThat(user.getPhone()).isEqualTo("1234567890");
-        assertThat(user.getRoleId()).isEqualTo("1");
+        assertThat(user.getRoleId()).isEqualTo(1);
 assertThat(user.getBaseSalary()).isEqualTo(Salary.of(new BigDecimal("50000")));
         assertThat(user.getBirthDate()).isEqualTo("1990-01-01");
         assertThat(user.getAddress()).isEqualTo("123 Main St");
@@ -50,7 +50,8 @@ assertThat(user.getBaseSalary()).isEqualTo(Salary.of(new BigDecimal("50000")));
 Email.of("jane.smith@example.com"),
                 "987654321",
                 "0987654321",
-                "2",
+                2,
+                null, // passwordHash
 Salary.of(new BigDecimal("75000")),
                 "1985-05-15",
                 "456 Oak Ave"
@@ -63,7 +64,8 @@ Salary.of(new BigDecimal("75000")),
 assertThat(user.getEmail()).isEqualTo(Email.of("jane.smith@example.com"));
         assertThat(user.getIdentityDocument()).isEqualTo("987654321");
         assertThat(user.getPhone()).isEqualTo("0987654321");
-        assertThat(user.getRoleId()).isEqualTo("2");
+        assertThat(user.getRoleId()).isEqualTo(2);
+        assertThat(user.getPasswordHash()).isNull();
 assertThat(user.getBaseSalary()).isEqualTo(Salary.of(new BigDecimal("75000")));
         assertThat(user.getBirthDate()).isEqualTo("1985-05-15");
         assertThat(user.getAddress()).isEqualTo("456 Oak Ave");
@@ -99,6 +101,7 @@ assertThat(user.getEmail()).isEqualTo(Email.of("modified@example.com"));
         assertThat(user.getIdentityDocument()).isNull();
         assertThat(user.getPhone()).isNull();
         assertThat(user.getRoleId()).isNull();
+        assertThat(user.getPasswordHash()).isNull();
         assertThat(user.getBaseSalary()).isNull();
         assertThat(user.getBirthDate()).isNull();
         assertThat(user.getAddress()).isNull();
@@ -131,7 +134,7 @@ assertThat(user.getEmail()).isEqualTo(Email.of("partial@example.com"));
                 .email(Email.of("john@example.com"))
                 .identityDocument("123456789")
                 .phone("1234567890")
-                .roleId("1")
+                .roleId(1)
                 .baseSalary(Salary.of(new BigDecimal("50000")))
                 .birthDate("1990-01-01")
                 .address("123 Main St")
@@ -179,7 +182,7 @@ assertThat(user.getEmail()).isEqualTo(Email.of("partial@example.com"));
                 .lastName("")
                 .identityDocument("")
                 .phone("")
-                .roleId("")
+                .roleId(null)
                 .birthDate("")
                 .address("")
                 .build();
@@ -190,7 +193,7 @@ assertThat(user.getEmail()).isEqualTo(Email.of("partial@example.com"));
         assertThat(user.getLastName()).isEmpty();
         assertThat(user.getIdentityDocument()).isEmpty();
         assertThat(user.getPhone()).isEmpty();
-        assertThat(user.getRoleId()).isEmpty();
+        assertThat(user.getRoleId()).isNull();
         assertThat(user.getBirthDate()).isEmpty();
         assertThat(user.getAddress()).isEmpty();
     }
@@ -225,7 +228,7 @@ assertThat(user.getEmail()).isEqualTo(Email.of("partial@example.com"));
                 .lastName(specialChars)
                 .identityDocument(specialChars)
                 .phone(specialChars)
-                .roleId(specialChars)
+                .roleId(1)
                 .birthDate(specialChars)
                 .address(specialChars)
                 .build();
@@ -234,7 +237,7 @@ assertThat(user.getEmail()).isEqualTo(Email.of("partial@example.com"));
         assertThat(user.getLastName()).isEqualTo(specialChars);
         assertThat(user.getIdentityDocument()).isEqualTo(specialChars);
         assertThat(user.getPhone()).isEqualTo(specialChars);
-        assertThat(user.getRoleId()).isEqualTo(specialChars);
+        assertThat(user.getRoleId()).isEqualTo(1);
         assertThat(user.getBirthDate()).isEqualTo(specialChars);
         assertThat(user.getAddress()).isEqualTo(specialChars);
     }
@@ -249,7 +252,7 @@ assertThat(user.getEmail()).isEqualTo(Email.of("partial@example.com"));
                 .lastName(whitespace)
                 .identityDocument(whitespace)
                 .phone(whitespace)
-                .roleId(whitespace)
+                .roleId(2)
                 .birthDate(whitespace)
                 .address(whitespace)
                 .build();
@@ -258,7 +261,7 @@ assertThat(user.getEmail()).isEqualTo(Email.of("partial@example.com"));
         assertThat(user.getLastName()).isEqualTo(whitespace);
         assertThat(user.getIdentityDocument()).isEqualTo(whitespace);
         assertThat(user.getPhone()).isEqualTo(whitespace);
-        assertThat(user.getRoleId()).isEqualTo(whitespace);
+        assertThat(user.getRoleId()).isEqualTo(2);
         assertThat(user.getBirthDate()).isEqualTo(whitespace);
         assertThat(user.getAddress()).isEqualTo(whitespace);
     }
@@ -296,5 +299,86 @@ assertThat(user.getEmail()).isEqualTo(Email.of("partial@example.com"));
 
         assertThat(user).isNotEqualTo("not a user");
         assertThat(user).isNotEqualTo(123);
+    }
+
+    @Test
+    @DisplayName("Should handle passwordHash field")
+    void shouldHandlePasswordHashField() {
+        String passwordHash = "$2a$10$encoded.password.hash";
+        
+        User user = User.builder()
+                .id("123")
+                .firstName("John")
+                .passwordHash(passwordHash)
+                .build();
+
+        assertThat(user.getPasswordHash()).isEqualTo(passwordHash);
+    }
+
+    @Test
+    @DisplayName("Should allow setting passwordHash via setter")
+    void shouldAllowSettingPasswordHashViaSetter() {
+        User user = User.builder()
+                .firstName("John")
+                .build();
+
+        String passwordHash = "$2a$10$encoded.password.hash";
+        user.setPasswordHash(passwordHash);
+
+        assertThat(user.getPasswordHash()).isEqualTo(passwordHash);
+    }
+
+    @Test
+    @DisplayName("Should handle null passwordHash")
+    void shouldHandleNullPasswordHash() {
+        User user = User.builder()
+                .firstName("John")
+                .passwordHash(null)
+                .build();
+
+        assertThat(user.getPasswordHash()).isNull();
+    }
+
+    @Test
+    @DisplayName("Should handle empty passwordHash")
+    void shouldHandleEmptyPasswordHash() {
+        User user = User.builder()
+                .firstName("John")
+                .passwordHash("")
+                .build();
+
+        assertThat(user.getPasswordHash()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Should verify all builder fields including passwordHash")
+    void shouldVerifyAllBuilderFieldsIncludingPasswordHash() {
+        String passwordHash = "$2a$10$encoded.password.hash";
+        
+        User user = User.builder()
+                .id("123456789")
+                .firstName("Complete")
+                .lastName("User")
+                .email(Email.of("complete@example.com"))
+                .identityDocument("123456789")
+                .phone("1234567890")
+                .roleId(1)
+                .passwordHash(passwordHash)
+                .baseSalary(Salary.of(new BigDecimal("60000")))
+                .birthDate("1990-01-01")
+                .address("123 Complete St")
+                .build();
+
+        assertThat(user.getId()).isEqualTo("123456789");
+        assertThat(user.getFirstName()).isEqualTo("Complete");
+        assertThat(user.getLastName()).isEqualTo("User");
+        assertThat(user.getEmail()).isEqualTo(Email.of("complete@example.com"));
+        assertThat(user.getIdentityDocument()).isEqualTo("123456789");
+        assertThat(user.getPhone()).isEqualTo("1234567890");
+        assertThat(user.getRoleId()).isEqualTo(1);
+        assertThat(user.getPasswordHash()).isEqualTo(passwordHash);
+        assertThat(user.getBaseSalary()).isEqualTo(Salary.of(new BigDecimal("60000")));
+        assertThat(user.getBirthDate()).isEqualTo("1990-01-01");
+        assertThat(user.getAddress()).isEqualTo("123 Complete St");
     }
 }

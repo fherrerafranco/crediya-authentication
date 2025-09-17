@@ -3,6 +3,8 @@ package crediya.authentication.api.exception;
 import crediya.authentication.api.constants.LogMessages;
 import crediya.authentication.model.exception.BusinessRuleViolationException;
 import crediya.authentication.model.exception.ValidationException;
+import crediya.authentication.model.exception.AuthenticationException;
+import crediya.authentication.model.exception.AuthorizationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -110,10 +112,36 @@ public class GlobalExceptionHandler {
         return Mono.just(ResponseEntity.badRequest().body(errorResponse));
     }
 
+    @ExceptionHandler(AuthenticationException.class)
+    public Mono<ResponseEntity<Map<String, Object>>> handleAuthenticationException(AuthenticationException ex) {
+        log.error("Authentication failed: {}", ex.getMessage());
+
+        Map<String, Object> errorResponse = new HashMap<>();
+        errorResponse.put("timestamp", LocalDateTime.now());
+        errorResponse.put("status", HttpStatus.UNAUTHORIZED.value());
+        errorResponse.put("error", "Unauthorized");
+        errorResponse.put("message", ex.getMessage());
+
+        return Mono.just(ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse));
+    }
+
+    @ExceptionHandler(AuthorizationException.class)
+    public Mono<ResponseEntity<Map<String, Object>>> handleAuthorizationException(AuthorizationException ex) {
+        log.error("Authorization failed: {}", ex.getMessage());
+
+        Map<String, Object> errorResponse = new HashMap<>();
+        errorResponse.put("timestamp", LocalDateTime.now());
+        errorResponse.put("status", HttpStatus.FORBIDDEN.value());
+        errorResponse.put("error", "Forbidden");
+        errorResponse.put("message", ex.getMessage());
+
+        return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorResponse));
+    }
+
     @ExceptionHandler(NoResourceFoundException.class)
     public Mono<ResponseEntity<Map<String, Object>>> handleNoResourceFoundException(NoResourceFoundException ex) {
         log.error("Resource not found: {}", ex.getMessage());
-        
+
         Map<String, Object> errorResponse = new HashMap<>();
         errorResponse.put("timestamp", LocalDateTime.now());
         errorResponse.put("status", HttpStatus.NOT_FOUND.value());

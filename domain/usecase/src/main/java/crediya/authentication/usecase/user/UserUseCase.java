@@ -33,6 +33,13 @@ public class UserUseCase {
         return userRepository.getAll();
     }
 
+    public Mono<User> getUserById(String id) {
+        if (id == null || id.trim().isEmpty()) {
+            return Mono.error(new ValidationException(DomainErrorMessages.USER_NULL));
+        }
+        return userRepository.findById(id);
+    }
+
     private Mono<Boolean> checkEmailUniqueness(Email email) {
         return userRepository.existsByEmail(email)
                 .map(exists -> !exists)

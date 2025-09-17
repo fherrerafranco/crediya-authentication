@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 public interface UserMapper {
     
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "passwordHash", ignore = true)
     @Mapping(source = "email", target = "email", qualifiedByName = "stringToEmail")
     @Mapping(source = "baseSalary", target = "baseSalary", qualifiedByName = "bigDecimalToSalary")
     User toDomain(UserCreateRequest request);

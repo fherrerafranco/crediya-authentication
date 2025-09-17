@@ -35,8 +35,9 @@ public class UserCreateRequest {
     @Schema(description = "User's phone number", example = "321654987")
     private String phone;
     
-    @Schema(description = "User's role identifier", example = "1")
-    private String roleId;
+    @NotNull(message = "Role ID is required")
+    @Schema(description = "User's role identifier", example = "1", required = true)
+    private Integer roleId;
     
     @NotNull(message = "Base salary is required")
     @DecimalMin(value = "0.0", inclusive = true, message = "Base salary must be at least 0")
@@ -49,4 +50,8 @@ public class UserCreateRequest {
     
     @Schema(description = "User's address", example = "Street 123 #45-67")
     private String address;
+    
+    @NotBlank(message = "Password is required")
+    @Schema(description = "User's password", example = "securePassword123", required = true)
+    private String password;
 }
